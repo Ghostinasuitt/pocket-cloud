@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Groq gpt-oss-120b",
+    "url": "https://api.groq.com/openai/v1/chat/completions",
+    "key": "env:GROQ_API_KEY",
+    "model": "openai/gpt-oss-120b",
+    "max_chars": 24000,
+    "notes": "Fast, large, no credit card. First choice."
+  },
+  {
+    "name": "Gemini 2.5 Flash",
+    "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    "key": "env:GEMINI_API_KEY",
+    "model": "gemini-2.5-flash",
+    "max_chars": 60000,
+    "notes": "Strong prose and a very long memory. Free-tier prompts may be used by Google."
+  },
+  {
+    "name": "Cloudflare Llama 3.3 70B",
+    "url": "https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT_ID}/ai/v1/chat/completions",
+    "key": "env:CF_API_TOKEN",
+    "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "max_chars": 16000,
+    "notes": "Good storyteller; small daily allowance."
+  },
+  {
+    "name": "OpenRouter Gemma (free)",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "key": "env:OPENROUTER_API_KEY",
+    "model": "google/gemma-4-31b-it:free",
+    "max_chars": 16000,
+    "notes": "Backup. Free providers may log prompts."
+  },
+  {
+    "name": "NVIDIA NIM",
+    "url": "https://integrate.api.nvidia.com/v1/chat/completions",
+    "key": "env:NVIDIA_API_KEY",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b",
+    "max_chars": 24000,
+    "notes": "Last resort. Usage is logged by NVIDIA."
+  }
+]

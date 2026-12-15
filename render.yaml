@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: storyteller-cloud
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python server.py --host 0.0.0.0 --providers providers.json --origin $POCKET_ORIGIN
+    envVars:
+      - key: ST_PERSONAL_TOKEN
+        generateValue: true
+      - key: POCKET_ORIGIN
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
