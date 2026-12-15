@@ -151,16 +151,20 @@ def _call(p, messages, max_tokens):
     import urllib.error
     import urllib.request
     body = json.dumps({"model": p.get("model", ""), "max_tokens": max_tokens, "messages": messages}).encode()
-    hd = {"Content-Type": "application/json"}
+    hd = {"Content-Type": "application/json", "Accept": "application/json", "User-Agent": "StorytellerCloud/1.4 (+personal use)"}   # some services refuse requests with no User-Agent
     if p.get("key"):
         hd["Authorization"] = "Bearer " + p["key"]
     try:
         with urllib.request.urlopen(urllib.request.Request(p["url"], data=body, headers=hd), timeout=int(p.get("timeout", 90))) as r:
             text = json.loads(r.read())["choices"][0]["message"]["content"]
     except urllib.error.HTTPError as e:
-        raise ProviderFail(f"HTTP {e.code}", 300 if e.code == 429 else 60)
-    except (OSError, ValueError, KeyError, IndexError, TypeError):
-        raise ProviderFail("no usable reply", 60)
+        try:
+            detail = e.read(300).decode("utf-8", "replace").replace("\n", " ")
+        except Exception:
+            detail = ""
+        raise ProviderFail(f"HTTP {e.code} {detail}".strip(), 300 if e.code == 429 else 60)
+    except (OSError, ValueError, KeyError, IndexError, TypeError) as e:
+        raise ProviderFail("no usable reply (" + type(e).__name__ + ": " + str(e)[:120] + ")", 60)
     if not str(text).strip():
         raise ProviderFail("empty reply", 60)
     return str(text)
@@ -190,7 +194,9 @@ def provider_generate(prompt, max_tokens, ctx=None):
                 h["fails"] += 1
                 h["until"] = time.time() + min(3600, e.cool * 2 ** (h["fails"] - 1))
             tried.append({"name": p["name"], "error": str(e)})
-    raise Err(503, "Every AI provider is busy or unavailable right now. Try again in a few minutes.")
+            print(f"[provider failed] {p['name']}: {e}", flush=True)       # shows in the host's logs; never includes story text or keys
+    why = "; ".join(f"{t['name']}: {t['error'][:160]}" for t in tried)
+    raise Err(503, "Every AI provider is busy or unavailable right now. Try again in a few minutes. Details: " + (why or "none were ready"))
 
 
 def load_providers(path):
