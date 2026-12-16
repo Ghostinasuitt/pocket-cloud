@@ -38,5 +38,22 @@
     "model": "nvidia/nemotron-3-ultra-550b-a55b",
     "max_chars": 24000,
     "notes": "Last resort. Usage is logged by NVIDIA."
+  },
+  {
+    "name": "Claude (paid)",
+    "url": "https://api.anthropic.com/v1/chat/completions",
+    "key": "env:ANTHROPIC_API_KEY",
+    "model": "claude-haiku-5-5",
+    "max_chars": 60000,
+    "notes": "OPTIONAL, costs money per use. Anthropic's OpenAI-compatible endpoint. Untested here."
+  },
+  {
+    "name": "ChatGPT (paid)",
+    "url": "https://api.openai.com/v1/chat/completions",
+    "key": "env:OPENAI_API_KEY",
+    "model": "env:OPENAI_MODEL",
+    "token_param": "max_completion_tokens",
+    "max_chars": 60000,
+    "notes": "OPTIONAL, costs money per use. Set OPENAI_MODEL to a model name from OpenAI's model list. Untested here."
   }
 ]

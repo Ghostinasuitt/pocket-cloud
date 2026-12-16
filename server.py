@@ -150,7 +150,7 @@ def build_messages(ctx, prompt, max_chars):
 def _call(p, messages, max_tokens):
     import urllib.error
     import urllib.request
-    body = json.dumps({"model": p.get("model", ""), "max_tokens": max_tokens, "messages": messages}).encode()
+    body = json.dumps({"model": p.get("model", ""), p.get("token_param", "max_tokens"): max_tokens, "messages": messages}).encode()   # some newer OpenAI models want "max_completion_tokens"
     hd = {"Content-Type": "application/json", "Accept": "application/json", "User-Agent": "StorytellerCloud/1.4 (+personal use)"}   # some services refuse requests with no User-Agent
     if p.get("key"):
         hd["Authorization"] = "Bearer " + p["key"]
@@ -215,6 +215,12 @@ def load_providers(path):
         if not k or k.startswith("PUT-"):
             continue
         p["key"] = k
+        m = str(p.get("model", ""))
+        if m.startswith("env:"):
+            m = os.environ.get(m[4:], "")
+            if not m:
+                continue
+            p["model"] = m
         missing = [m for m in re.findall(r"\{(\w+)\}", p["url"]) if not os.environ.get(m)]
         if missing:
             continue
